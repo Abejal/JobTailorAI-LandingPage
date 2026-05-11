@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTailor AI — Tailor your resume in seconds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EE;
+    --ink: #1A1814;
+    --ink-muted: #6B665E;
+    --accent: #2B5BF5;
+    --accent-light: #EEF1FE;
+    --card: #FFFFFF;
+    --border: #E4E0D8;
+    --pill: #1A1814;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(245,242,238,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 17px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, #4F79F7, #2B5BF5);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .nav-badge {
+    background: #FEF3C7;
+    color: #92400E;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+  }
+
+  /* Decorative blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .blob-1 {
+    width: 500px; height: 500px;
+    background: #2B5BF5;
+    top: -100px; left: -150px;
+  }
+  .blob-2 {
+    width: 400px; height: 400px;
+    background: #F59E0B;
+    bottom: -50px; right: -100px;
+  }
+  .blob-3 {
+    width: 300px; height: 300px;
+    background: #10B981;
+    top: 40%; left: 60%;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 13px; font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .eyebrow-dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(48px, 8vw, 88px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    max-width: 800px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    margin-top: 20px;
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: var(--ink-muted);
+    max-width: 520px;
+    line-height: 1.6;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* ─── WAITLIST FORM ─── */
+  .waitlist-wrap {
+    margin-top: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .waitlist-form {
+    display: flex;
+    gap: 0;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 6px 6px 18px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    width: 100%;
+    max-width: 460px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .waitlist-form:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(43,91,245,0.1), 0 4px 24px rgba(0,0,0,0.07);
+  }
+
+  .waitlist-form input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .waitlist-form input::placeholder { color: #B0A99E; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3B6EF8, #2B5BF5);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    box-shadow: 0 2px 8px rgba(43,91,245,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(43,91,245,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .form-note {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-msg {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: #F0FDF4;
+    color: #166534;
+    border: 1.5px solid #BBF7D0;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 14px; font-weight: 500;
+    max-width: 460px;
+    width: 100%;
+  }
+
+  /* ─── SOCIAL PROOF ─── */
+  .social-proof {
+    margin-top: 52px;
+    display: flex; align-items: center; gap: 16px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .avatars {
+    display: flex;
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2.5px solid var(--bg);
+    margin-left: -8px;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    color: white;
+  }
+
+  .avatar:first-child { margin-left: 0; }
+  .av1 { background: #F59E0B; }
+  .av2 { background: #10B981; }
+  .av3 { background: #8B5CF6; }
+  .av4 { background: #EF4444; }
+
+  .social-text { font-size: 13.5px; color: var(--ink-muted); }
+  .social-text strong { color: var(--ink); font-weight: 600; }
+
+  /* ─── PREVIEW MOCKUP ─── */
+  .mockup-section {
+    position: relative; z-index: 1;
+    padding: 0 24px 100px;
+    display: flex; justify-content: center;
+  }
+
+  .mockup-frame {
+    width: 100%; max-width: 860px;
+    background: white;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.1), 0 4px 16px rgba(0,0,0,0.06);
+    overflow: hidden;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .mockup-bar {
+    background: #F9F8F6;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FEBC2E; }
+  .dot-g { background: #28C840; }
+
+  .mockup-url {
+    flex: 1; text-align: center;
+    font-size: 12px; color: var(--ink-muted);
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 4px 12px;
+  }
+
+  .mockup-body {
+    padding: 32px 32px 40px;
+  }
+
+  .mockup-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .mockup-sub {
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 28px;
+  }
+
+  .mockup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .mockup-field {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .mockup-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .mockup-input {
+    font-size: 14px;
+    color: #B0A99E;
+    font-style: italic;
+  }
+
+  .mockup-textarea {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    height: 90px;
+    display: flex; align-items: flex-start;
+  }
+
+  .mockup-textarea-text {
+    font-size: 13.5px;
+    color: #B0A99E;
+    font-style: italic;
+  }
+
+  .mockup-actions {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mockup-btn-primary {
+    background: linear-gradient(135deg, #3B6EF8, #2B5BF5);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 14px; font-weight: 600;
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .mockup-btn-secondary {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 14px; font-weight: 500;
+    text-align: center;
+    color: var(--ink);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ─── FEATURES ─── */
+  .features {
+    position: relative; z-index: 1;
+    padding: 80px 24px 100px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(32px, 5vw, 50px);
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 60px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+  }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .feature-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .feature-card p {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  /* ─── HOW IT WORKS ─── */
+  .how {
+    position: relative; z-index: 1;
+    background: var(--ink);
+    padding: 100px 24px;
+    color: white;
+    overflow: hidden;
+  }
+
+  .how::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(43,91,245,0.2) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(245,158,11,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .how-inner {
+    position: relative; z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .how .section-label { color: #7090F8; }
+  .how .section-title { color: white; margin-bottom: 56px; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 40px;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .step-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    color: rgba(255,255,255,0.12);
+    line-height: 1;
+  }
+
+  .step h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .step p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.65;
+  }
+
+  /* ─── CTA STRIP ─── */
+  .cta-strip {
+    position: relative; z-index: 1;
+    padding: 100px 24px;
+    text-align: center;
+  }
+
+  .cta-card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 60px 48px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.07);
+  }
+
+  .cta-card h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+
+  .cta-card p {
+    font-size: 16px;
+    color: var(--ink-muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .cta-form {
+    display: flex;
+    gap: 0;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 6px 6px 18px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .cta-form:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(43,91,245,0.1);
+  }
+
+  .cta-form input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .cta-form input::placeholder { color: #B0A99E; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    .mockup-grid { grid-template-columns: 1fr; }
+    .mockup-actions { grid-template-columns: 1fr; }
+    .waitlist-form { max-width: 100%; }
+    .cta-card { padding: 36px 24px; }
+    .cta-form { flex-direction: column; padding: 12px 16px; gap: 10px; }
+    .cta-form input { text-align: center; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">✂️</div>
+    JobTailor AI
+  </a>
+  <div class="nav-badge">Coming Soon</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="eyebrow">
+    <span class="eyebrow-dot"></span>
+    Now accepting early access
+  </div>
+
+  <h1>Tailor your resume<br><em>in seconds.</em></h1>
+
+  <p class="hero-sub">Paste your resume and a job description — get an ATS-optimized resume and a personalized cover letter, instantly.</p>
+
+  <div class="waitlist-wrap">
+    <div class="waitlist-form" id="heroForm">
+      <input type="email" id="heroEmail" placeholder="Enter your email address" autocomplete="email">
+      <button class="btn-primary" onclick="joinWaitlist('heroEmail', 'heroSuccess', 'heroForm')">
+        Join Waitlist →
+      </button>
+    </div>
+    <div class="success-msg" id="heroSuccess">
+      <span>🎉</span>
+      <span>You're on the list! We'll email you when we launch.</span>
+    </div>
+    <p class="form-note">Free to try · No credit card needed · Launching soon</p>
+  </div>
+
+  <div class="social-proof">
+    <div class="avatars">
+      <div class="avatar av1">A</div>
+      <div class="avatar av2">M</div>
+      <div class="avatar av3">J</div>
+      <div class="avatar av4">S</div>
+    </div>
+    <p class="social-text"><strong>240+ job seekers</strong> already on the waitlist</p>
+  </div>
+</section>
+
+<!-- APP MOCKUP -->
+<section class="mockup-section">
+  <div class="mockup-frame">
+    <div class="mockup-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <div class="mockup-url">jobtailor.ai</div>
+    </div>
+    <div class="mockup-body">
+      <div class="mockup-title">Tailor your resume in seconds</div>
+      <div class="mockup-sub">Paste your resume and a job description — get an ATS-optimized resume and a personalized cover letter, instantly.</div>
+
+      <div class="mockup-grid">
+        <div class="mockup-field">
+          <div class="mockup-label">Job title (optional)</div>
+          <div class="mockup-input">e.g. Senior Product Designer</div>
+        </div>
+        <div class="mockup-field">
+          <div class="mockup-label">Company (optional)</div>
+          <div class="mockup-input">e.g. Linear</div>
+        </div>
+      </div>
+
+      <div class="mockup-grid">
+        <div class="mockup-textarea">
+          <div class="mockup-textarea-text">Paste your current resume here, or upload a .pdf / .docx / .txt file...</div>
+        </div>
+        <div class="mockup-textarea">
+          <div class="mockup-textarea-text">Paste the job description here, or upload a file...</div>
+        </div>
+      </div>
+
+      <div class="mockup-actions">
+        <div class="mockup-btn-primary">📄 Tailor My Resume</div>
+        <div class="mockup-btn-secondary">✉️ Generate Cover Letter</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-label">Why JobTailor</div>
+  <h2 class="section-title">Everything you need to<br>land the interview</h2>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#EEF1FE;">🎯</div>
+      <h3>ATS-Optimized Output</h3>
+      <p>Every resume is structured to pass Applicant Tracking Systems used by top companies — no more getting filtered out before a human sees your work.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#FEF3C7;">⚡</div>
+      <h3>Tailored in Seconds</h3>
+      <p>Stop spending hours rewriting your resume for each application. Get a job-specific version in under 30 seconds.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#ECFDF5;">✉️</div>
+      <h3>Personalized Cover Letters</h3>
+      <p>Generate compelling, role-specific cover letters that feel human and authentic — not generic AI fluff.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#FEF2F2;">🎨</div>
+      <h3>Tone & Style Control</h3>
+      <p>Tell the AI what to emphasize, how formal to be, whether to keep it one page — you stay in control of your own voice.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#F5F3FF;">📁</div>
+      <h3>Upload Any Format</h3>
+      <p>PDF, DOCX, or plain text — upload your existing resume and job description in any format. We handle the rest.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#FFF7ED;">🔒</div>
+      <h3>Private by Design</h3>
+      <p>Your resume data is yours. We don't store or share your personal information. Each session is sandboxed and private.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="how-inner">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Three steps to your<br>perfect application</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Paste your resume</h3>
+        <p>Upload or paste your existing resume in any format. PDF, Word doc, or plain text — all supported.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Add the job description</h3>
+        <p>Paste the job posting you're applying to. Optionally tell the AI what to focus on or any preferences you have.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Get tailored results</h3>
+        <p>Receive an ATS-optimized resume and a personalized cover letter — ready to send within seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<section class="cta-strip">
+  <div class="cta-card">
+    <h2>Be first in line<br>when we launch 🚀</h2>
+    <p>We're putting the finishing touches on JobTailor AI. Join the waitlist and get early access — plus a special launch discount.</p>
+
+    <div class="cta-form" id="ctaForm">
+      <input type="email" id="ctaEmail" placeholder="your@email.com" autocomplete="email">
+      <button class="btn-primary" onclick="joinWaitlist('ctaEmail', 'ctaSuccess', 'ctaForm')">
+        Get Early Access →
+      </button>
+    </div>
+    <div class="success-msg" id="ctaSuccess" style="margin-top:14px;">
+      <span>🎉</span>
+      <span>You're on the list! We'll be in touch soon.</span>
+    </div>
+    <p style="margin-top:14px; font-size:12.5px; color:var(--ink-muted);">No spam, ever. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="text-decoration:none;">
+    <div class="logo-icon">✂️</div>
+    JobTailor AI
+  </div>
+  <div>Built with ❤️ — Launching soon</div>
+  <div>© 2026 JobTailor AI</div>
+</footer>
+
+<script>
+  const AIRTABLE_TOKEN = 'patYTbfcZ7XIOEQBk.9eb4cefe3d9b0f68fcb147e08950d8135fd437c71f1f34a2ffb057b389d5afa6';
+  const AIRTABLE_BASE  = 'appHLyomdgIO2baye';
+  const AIRTABLE_TABLE = 'tblbMTN3jOukCOyxX';
+
+  async function joinWaitlist(inputId, successId, formId) {
+    const input = document.getElementById(inputId);
+    const email = input.value.trim();
+    const btn = input.nextElementSibling;
+
+    // Basic validation
+    if (!email || !email.includes('@') || !email.includes('.')) {
+      input.style.outline = '2px solid #EF4444';
+      input.focus();
+      setTimeout(() => { input.style.outline = ''; }, 1200);
+      return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+      const res = await fetch(`https://api.airtable.com/v0/${AIRTABLE_BASE}/${AIRTABLE_TABLE}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          fields: {
+            'Email': email,
+            'Signup Date': new Date().toISOString()
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        // If field names don't match, fall back gracefully
+        console.error('Airtable error:', err);
+        throw new Error(err.error?.message || 'Airtable error');
+      }
+
+      // Show success
+      const form = document.getElementById(formId);
+      const success = document.getElementById(successId);
+      form.style.display = 'none';
+      success.style.display = 'flex';
+
+      // Bump the counter
+      const counters = document.querySelectorAll('.social-text strong');
+      counters.forEach(el => {
+        const current = parseInt(el.textContent);
+        el.textContent = (current + 1) + '+ job seekers';
+      });
+
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Try again →';
+      btn.style.background = 'linear-gradient(135deg,#EF4444,#DC2626)';
+      console.error(e);
+      setTimeout(() => {
+        btn.textContent = 'Join Waitlist →';
+        btn.style.background = '';
+      }, 2500);
+    }
+  }
+
+  // Allow Enter key submission
+  ['heroEmail','ctaEmail'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const btn = el.nextElementSibling;
+          if (btn) btn.click();
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
